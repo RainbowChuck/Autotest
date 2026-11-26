@@ -1,19 +1,82 @@
 def book_list_view(library):
     if library:
-        print(f"[book_list_view]: ")
+        print("Список книг:")
         for title in library:
             print(title)
     else:
-        print("No books")
+        print("Книг нет")
 
 
-def add_book(library):
-    title  = input("Введите название книги: ")
-    if title in library:
-        print(f"[add_book]: Книга с названием '{title}' Уже существует")
+def add_book_ui(library):
+    title = input("Название: ").strip()
+    author = input("Автор: ").strip()
+
+    if not title or not author:
+        print("Название и автор не могут быть пустыми")
         return
-    author = input("Введите Автора: ")
-    year = input("Введите год: ")
+
+    try:
+        year = int(input("Год: "))
+    except ValueError:
+        print("Год должен быть целым числом")
+        return
+
+    add_book(library, title, author, year)
+
+
+def add_book(library, title, author, year):
+    if title in library:
+        answer = input(
+            f"[add_book]: Книга '{title}' уже существует. "
+            "Хотите обновить данные? Y/N: "
+        ).upper()
+
+        if answer != "Y":
+            return
+
+        answer = input(
+            "Что изменить: название, автор, год, наличие? "
+        ).lower()
+
+        match answer:
+            case "автор":
+                author = input("Введите автора: ").strip()
+                library[title]["author"] = author
+                print("Автор изменён на:", author)
+
+            case "название":
+                new_title = input("Введите новое название: ").strip()
+
+                if new_title in library:
+                    print("Книга с таким названием уже существует")
+                    return
+
+                library[new_title] = library.pop(title)
+                print("Название изменено на:", new_title)
+
+            case "год":
+                try:
+                    year = int(input("Введите год: "))
+                except ValueError:
+                    print("Год может быть только целым числом")
+                    return
+                library[title]["released"] = year
+                print("Год изменён на:", year)
+
+            case "наличие":
+                answer = input("В наличии? Y/N: ").strip().upper()
+
+                if answer not in ("Y", "N"):
+                    print("Некорректный статус")
+                    return
+
+                library[title]["in_stock"] = answer == "Y"
+                print("Статус наличия обновлён")
+
+            case _:
+                print("Неизвестное действие")
+
+        return
 
     library[title] = {
         "author": author,
@@ -24,9 +87,18 @@ def add_book(library):
     print(f"[add_book]: Добавлена книга '{title}'")
 
 
-def remove_book(library):
-    print("[remove_book]: ", library.keys())
-    title = input("Какую книгу удалить? ")
+def remove_book_ui(library):
+    book_list_view(library)
+    title = input("Какую книгу удалить? ").strip()
+
+    remove_book(library, title)
+
+
+def remove_book(library, title):
+    if not isinstance(title, str):
+        print("Название книги должно быть строкой")
+        return
+
     if title not in library:
         print("Нет такой книги")
         return
@@ -35,9 +107,17 @@ def remove_book(library):
     print(f"[remove_book]: Удалена книга '{title}'")
 
 
-def issue_book(library, ):
-    print("[issue_book]: ", library.keys())
+def issue_book_ui(library):
+    book_list_view(library)
     title = input("Какую книгу выдать? ")
+    issue_book(library, title)
+
+
+def issue_book(library, title):
+    if not isinstance(title, str):
+        print("Название книги должно быть строкой")
+        return
+
     if title in library and library[title]["in_stock"] is True:
         library[title]["in_stock"] = False
         print(f"The book {title} successfully issued")
@@ -49,19 +129,40 @@ def issue_book(library, ):
         print("Нет такой книги")
 
 
-def return_book(library):
-    print("[return_book]: ", library.keys())
+def return_book_ui(library):
+    book_list_view(library)
     title = input("Какую книгу вернуть? ")
+    return_book(library, title)
+
+
+def return_book(library, title):
+    if not isinstance(title, str):
+        print("Название книги должно быть строкой")
+        return
+
     if title in library:
-        library[title]["in_stock"] = True
-        print(f"The book {title} successfully returned")
+        match library[title]["in_stock"]:
+            case True:
+                print("Книга уже в библиотеке")
+            case False:
+                library[title]["in_stock"] = True
+                print(f"The book {title} successfully returned")
+            case None:
+                print("This book is unavailable to burry, please try again later")
     else:
         print("Нет такой книги")
 
 
-def find_book(library):
-    print("[find_book]: ", library.keys())
+def find_book_ui(library):
+    book_list_view(library)
     title = input("Какую книгу найти? ")
+    find_book(library, title)
+
+
+def find_book(library, title):
+    if not isinstance(title, str):
+        print("Название книги должно быть строкой")
+        return
     if title in library:
         print(f"[find_book]: Book found: {title}"
               f", written by {library[title]['author']}"
@@ -70,12 +171,13 @@ def find_book(library):
         print(f"The book '{title}' is not found")
         return
 
-    if library[title]['in_stock'] is True:
-        print("Книга доступна")
-    elif library[title]['in_stock'] is False:
-        print("Книга выдана")
-    elif library[title]['in_stock'] is None:
-        print("Книга в библиотеке, но её статус не определен")
+    match library[title]["in_stock"]:
+        case True:
+            print("Книга доступна")
+        case False:
+            print("Книга выдана")
+        case None:
+            print("Книга в библиотеке, но её статус не определен")
 
 
 def program_end(library):
@@ -84,26 +186,23 @@ def program_end(library):
 
 
 def user_interface(library):
-    # is_working = True
-    menu_options = {"1" : ("Find Book", find_book),
-                    "2" : ("Return Book", return_book),
-                    "3": ("Issue Book", issue_book),
-                    "4" : ("Remove Book", remove_book),
-                    "5" : ("Add Book", add_book),
+    menu_options = {"1": ("Find Book", find_book_ui),
+                    "2" : ("Return Book", return_book_ui),
+                    "3": ("Issue Book", issue_book_ui),
+                    "4" : ("Remove Book", remove_book_ui),
+                    "5" : ("Add Book", add_book_ui),
                     "6" : ("Show Books", book_list_view),
                     "7" : ("Quit", program_end)}
     while True:
-        choice = input("""1 : "Find Book"
-2 : "Return Book"
-3 : "Issue Book",
-4 : "Remove Book"
-5 : "Add Book"
-6 : "Show Books"
-7 : "Quit"
-Please select an option: """)
+        for key, (name, _) in menu_options.items():
+            print(f"{key}: {name}")
+
+        choice = input("Please select an option: ")
+
         if choice in menu_options:
             if menu_options[choice][1](library) is False:
                 break
+
 
 
 library = {"The Silmarillion" : {"author": "John R.R. Tolkien",
