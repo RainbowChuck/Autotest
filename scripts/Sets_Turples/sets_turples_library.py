@@ -211,23 +211,3 @@ library = {"The Silmarillion" : {"author": "John R.R. Tolkien",
 
 user_interface(library)
 
-# library_empty = {}
-#
-# book_list_view(library)
-# book_list_view(library_empty)
-#
-# add_book(library, "Name", "Me", 1999)
-#
-# book_list_view(library)
-#
-# remove_book(library, "Name")
-#
-# book_list_view(library)
-#
-# issue_book(library, "The Silmarillion")
-# issue_book(library, "The Silmarillion")
-# issue_book(library, "Name")
-# return_book(library, "The Silmarillion")
-#
-# find_book(library, "The Silmarillion")
-# find_book(library, "Name")
